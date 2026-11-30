@@ -2,7 +2,18 @@ import {describe, expect, it} from '@jest/globals';
 
 import {fixtureTemplateInput} from '../../fixtures';
 import {
+  createTemplatePage,
+  line,
+  path,
+  point,
+  rect,
+  roundedRect,
+  text,
+  type PageSize,
+  type TemplatePage,
+  validateCalibrationSquare,
   validatePageFit,
+  validateTemplateFittings,
   validatePhoneGeometry,
   validateSlotTolerance,
   validateGlueTabSize,
@@ -16,10 +27,12 @@ describe('validateTemplateOptions', () => {
   it('returns error when pageSize is invalid', () => {
     const result = validateTemplateOptions({
       ...fixtureTemplateInput.options,
-      pageSize: 'A3' as any,
+      pageSize: 'A3' as PageSize,
     });
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) {
+      return;
+    }
     expect(result.errors[0].code).toBe('invalid_page_size');
   });
 
@@ -29,7 +42,9 @@ describe('validateTemplateOptions', () => {
       eyeToScreenDistanceMm: 10,
     });
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) {
+      return;
+    }
     expect(result.errors[0].code).toBe('out_of_range');
   });
 
@@ -39,7 +54,9 @@ describe('validateTemplateOptions', () => {
       eyeToScreenDistanceMm: 700,
     });
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) {
+      return;
+    }
     expect(result.errors[0].code).toBe('out_of_range');
   });
 
@@ -49,7 +66,9 @@ describe('validateTemplateOptions', () => {
       cardboardThicknessMm: 0.1,
     });
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) {
+      return;
+    }
     expect(result.errors[0].code).toBe('out_of_range');
   });
 
@@ -66,7 +85,9 @@ describe('validatePhoneGeometry', () => {
       modelName: '   ',
     });
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) {
+      return;
+    }
     expect(result.errors[0].code).toBe('missing_model_name');
   });
 
@@ -83,7 +104,9 @@ describe('validatePageFit', () => {
       fixtureTemplateInput.options,
     );
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) {
+      return;
+    }
     expect(result.errors[0].code).toBe('phone_too_large_for_page');
     expect(result.errors[0].field).toBe('bodyWidthMm');
   });
@@ -94,7 +117,9 @@ describe('validatePageFit', () => {
       fixtureTemplateInput.options,
     );
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) {
+      return;
+    }
     expect(result.errors[0].code).toBe('phone_too_large_for_page');
     expect(result.errors[0].field).toBe('bodyHeightMm');
   });
@@ -112,7 +137,9 @@ describe('validateSlotTolerance', () => {
   it('returns error when clearance is below minimum', () => {
     const result = validateSlotTolerance(0.5);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) {
+      return;
+    }
     expect(result.errors[0].code).toBe('slot_tolerance_too_small');
   });
 
@@ -126,7 +153,9 @@ describe('validateGlueTabSize', () => {
   it('returns error when glue tab is too small', () => {
     const result = validateGlueTabSize(3, 10);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) {
+      return;
+    }
     expect(result.errors[0].code).toBe('glue_tab_too_small');
   });
 
@@ -140,7 +169,9 @@ describe('validateAssemblyInstructions', () => {
   it('returns error when instructions are required but empty', () => {
     const result = validateAssemblyInstructions([], true);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) {
+      return;
+    }
     expect(result.errors[0].code).toBe('required_assembly_instruction_missing');
   });
 
@@ -158,49 +189,94 @@ describe('validateAssemblyInstructions', () => {
   });
 });
 
+const a4: TemplatePage = {
+  id: 'page-1',
+  pageSize: 'A4',
+  widthMm: 210,
+  heightMm: 297,
+  elements: [],
+};
+
 describe('validateMinimumMargins', () => {
-  it('returns error when a rect element is too close to the left edge', () => {
-    const page = {
-      id: 'page-1',
-      pageSize: 'A4' as const,
-      widthMm: 210,
-      heightMm: 297,
-      elements: [
-        {
-          kind: 'rect' as const,
-          id: 'test-rect',
-          role: 'cut' as const,
-          origin: {xMm: 5, yMm: 20},
-          widthMm: 50,
-          heightMm: 50,
-        },
-      ],
-    };
-    const result = validateMinimumMargins(page);
-    expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.errors[0].code).toBe('margin_violation');
+  it.each([
+    rect('rect', point(5, 20), 50, 50, 'cut'),
+    roundedRect('rounded', point(5, 20), 50, 50, 4, 'guide'),
+    line('line', point(20, 20), point(200, 290), 'fold'),
+    path('path', [point(20, 20), point(205, 20)], 'guide'),
+    text('label', point(10, 12), 'title', 'Title', 4),
+  ])('rejects the printable margin violation in $id', element => {
+    expect(validateMinimumMargins({...a4, elements: [element]})).toMatchObject({
+      ok: false,
+      errors: [{code: 'margin_violation', field: element.id}],
+    });
   });
 
-  it('passes when all elements are within margins', () => {
-    const page = {
-      id: 'page-1',
-      pageSize: 'A4' as const,
-      widthMm: 210,
-      heightMm: 297,
-      elements: [
-        {
-          kind: 'rect' as const,
-          id: 'test-rect',
-          role: 'cut' as const,
-          origin: {xMm: 15, yMm: 15},
-          widthMm: 50,
-          heightMm: 50,
-        },
+  it('distinguishes elements outside the physical page', () => {
+    const outside = line('outside', point(20, 20), point(211, 20), 'cut');
+    expect(validateMinimumMargins({...a4, elements: [outside]})).toMatchObject({
+      ok: false,
+      errors: [{code: 'out_of_bounds', field: 'pageSize'}],
+    });
+  });
+
+  it('allows elements on the printable margin', () => {
+    const inside = rect('rect', point(10, 10), 190, 277, 'cut');
+    expect(validateMinimumMargins({...a4, elements: [inside]}).ok).toBe(true);
+  });
+});
+
+describe('validateCalibrationSquare', () => {
+  it('rejects a template without a calibration square', () => {
+    expect(validateCalibrationSquare(a4)).toMatchObject({
+      ok: false,
+      errors: [{code: 'calibration_square_missing'}],
+    });
+  });
+
+  it.each([
+    [49, 50],
+    [50, 49],
+  ])('rejects a %i × %i mm square', (width, height) => {
+    const square = rect(
+      'scale-check-square-50mm',
+      point(10, 10),
+      width,
+      height,
+      'calibration',
+    );
+    expect(
+      validateCalibrationSquare({...a4, elements: [square]}),
+    ).toMatchObject({
+      ok: false,
+      errors: [{code: 'invalid_calibration_square'}],
+    });
+  });
+});
+
+describe('validateTemplateFittings', () => {
+  it('checks the actual fit outline and glue-tab dimensions', () => {
+    const {phone, options} = fixtureTemplateInput;
+    const page = createTemplatePage(phone, options);
+    const elements = page.elements.map(element => {
+      if (element.kind !== 'rect') {
+        return element;
+      }
+      if (element.id === 'phone-fit-outline') {
+        return {...element, heightMm: phone.bodyHeightMm};
+      }
+      if (element.id === 'left-glue-tab') {
+        return {...element, widthMm: 3};
+      }
+      return element;
+    });
+
+    expect(validateTemplateFittings({...page, elements}, phone)).toMatchObject({
+      ok: false,
+      errors: [
+        {code: 'slot_tolerance_too_small'},
+        {code: 'glue_tab_too_small'},
       ],
-    };
-    const result = validateMinimumMargins(page);
-    expect(result.ok).toBe(true);
+    });
   });
 });
 
@@ -224,14 +300,16 @@ describe('validateLineIntersections', () => {
           kind: 'line' as const,
           id: 'bad-fold',
           role: 'fold' as const,
-          from: {xMm: 60, yMm: 60},
-          to: {xMm: 100, yMm: 60},
+          from: {xMm: 20, yMm: 60},
+          to: {xMm: 200, yMm: 60},
         },
       ],
     };
     const result = validateLineIntersections(page);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) {
+      return;
+    }
     expect(result.errors[0].code).toBe('line_intersection');
   });
 

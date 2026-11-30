@@ -5,13 +5,11 @@ import {
   invalid,
   valid,
   type ValidationResult,
-  type ValidationIssue,
 } from '../validation';
 import {
+  CALIBRATION_SQUARE_ID,
+  CALIBRATION_SQUARE_SIZE_MM,
   createTemplatePage,
-  SLOT_CLEARANCE_MM,
-  GLUE_TAB_WIDTH_MM,
-  GLUE_TAB_HEIGHT_MM,
 } from './layout';
 import type {
   AssemblyInstruction,
@@ -22,8 +20,8 @@ import {
   validatePhoneGeometry,
   validateTemplateOptions,
   validatePageFit,
-  validateSlotTolerance,
-  validateGlueTabSize,
+  validateCalibrationSquare,
+  validateTemplateFittings,
   validateAssemblyInstructions,
   validateMinimumMargins,
   validateLineIntersections,
@@ -78,128 +76,50 @@ export const generateTemplateDocument = (
   phone: PhoneGeometry,
   options: TemplateOptions,
 ): ValidationResult<TemplateDocument> => {
-  const phoneValidation = validatePhoneGeometry(phone);
   const optionValidation = validateTemplateOptions(options);
-  const pageFitValidation = validatePageFit(phone, options);
-
-  const slotValidation = validateSlotTolerance(SLOT_CLEARANCE_MM);
-  const glueTabValidation = validateGlueTabSize(
-    GLUE_TAB_WIDTH_MM,
-    GLUE_TAB_HEIGHT_MM,
-  );
-
-  const combined = combineValidationResults(
-    phoneValidation,
+  const inputValidation = combineValidationResults(
+    validatePhoneGeometry(phone),
     optionValidation,
-    slotValidation,
-    glueTabValidation,
-    pageFitValidation,
+    optionValidation.ok
+      ? validatePageFit(phone, optionValidation.value)
+      : valid(undefined),
   );
-
-  if (!combined.ok) {
-    return invalid(combined.errors, combined.warnings);
+  if (!inputValidation.ok) {
+    return invalid(inputValidation.errors, inputValidation.warnings);
   }
 
   const page = createTemplatePage(phone, options);
-  let outOfBounds = false;
-  for (const element of page.elements) {
-    let maxY = 0;
-    let minY = 0;
-    let maxX = 0;
-    let minX = 0;
-
-    if (element.kind === 'rect' || element.kind === 'rounded-rect') {
-      minY = element.origin.yMm;
-      maxY = element.origin.yMm + element.heightMm;
-      minX = element.origin.xMm;
-      maxX = element.origin.xMm + element.widthMm;
-    } else if (element.kind === 'line') {
-      minY = Math.min(element.from.yMm, element.to.yMm);
-      maxY = Math.max(element.from.yMm, element.to.yMm);
-      minX = Math.min(element.from.xMm, element.to.xMm);
-      maxX = Math.max(element.from.xMm, element.to.xMm);
-    } else if (element.kind === 'text') {
-      minY = element.origin.yMm - element.sizeMm;
-      maxY = element.origin.yMm + element.sizeMm;
-      minX = element.origin.xMm;
-      maxX = element.origin.xMm + 150;
-    } else if (element.kind === 'general') {
-      minY = Math.min(...element.points.map(p => p.yMm));
-      maxY = Math.max(...element.points.map(p => p.yMm));
-      minX = Math.min(...element.points.map(p => p.xMm));
-      maxX = Math.max(...element.points.map(p => p.xMm));
-    }
-
-    if (maxY > page.heightMm || minY < 0 || maxX > page.widthMm || minX < 0) {
-      outOfBounds = true;
-      break;
-    }
-  }
-
-  if (outOfBounds) {
-    return invalid(
-      [
-        validationIssue(
-          'out_of_bounds',
-          'Phone dimensions require a larger page size.',
-          'pageSize',
-        ),
-      ],
-      combined.warnings,
+  const instructions = createInstructions(options.includeAssemblyInstructions);
+  const calibrationSquare = validateCalibrationSquare(page);
+  const lineErrors = [];
+  if (!page.elements.some(element => element.role === 'cut')) {
+    lineErrors.push(
+      validationIssue('missing_cut_lines', 'Template has no cut lines.'),
     );
   }
-
-  const calibrationElement = page.elements.find(
-    element => element.id === 'scale-check-square-50mm',
+  if (
+    !page.elements.some(
+      element => element.kind === 'line' && element.role === 'fold',
+    )
+  ) {
+    lineErrors.push(
+      validationIssue('missing_fold_lines', 'Template has no fold lines.'),
+    );
+  }
+  const validation = combineValidationResults(
+    inputValidation,
+    validateMinimumMargins(page),
+    calibrationSquare,
+    validateTemplateFittings(page, phone),
+    validateLineIntersections(page),
+    validateAssemblyInstructions(
+      instructions,
+      options.includeAssemblyInstructions,
+    ),
+    lineErrors.length > 0 ? invalid(lineErrors) : valid(undefined),
   );
-
-  if (!calibrationElement) {
-    return invalid([
-      {
-        code: 'calibration_square_missing',
-        message:
-          'Generated template is missing the required calibration square.',
-        severity: 'error',
-      },
-    ]);
-  }
-
-  const lineErrors: ValidationIssue[] = [];
-  if (!page.elements.some(e => e.role === 'cut')) {
-    lineErrors.push({
-      code: 'missing_cut_lines',
-      message: 'Template has no cut lines.',
-      severity: 'error',
-    });
-  }
-  if (!page.elements.some(e => e.role === 'fold')) {
-    lineErrors.push({
-      code: 'missing_fold_lines',
-      message: 'Template has no fold lines.',
-      severity: 'error',
-    });
-  }
-  if (lineErrors.length > 0) {
-    return invalid(lineErrors);
-  }
-
-  const instructions = createInstructions(options.includeAssemblyInstructions);
-  const instructionValidation = validateAssemblyInstructions(
-    instructions,
-    options.includeAssemblyInstructions,
-  );
-  if (!instructionValidation.ok) {
-    return invalid(instructionValidation.errors);
-  }
-
-  const marginValidation = validateMinimumMargins(page);
-  if (!marginValidation.ok) {
-    return invalid(marginValidation.errors);
-  }
-
-  const intersectionValidation = validateLineIntersections(page);
-  if (!intersectionValidation.ok) {
-    return invalid(intersectionValidation.errors);
+  if (!validation.ok) {
+    return invalid(validation.errors, validation.warnings);
   }
 
   return valid(
@@ -207,11 +127,11 @@ export const generateTemplateDocument = (
       pages: [page],
       calibrationMarks: [
         {
-          id: 'scale-check-square-50mm',
+          id: CALIBRATION_SQUARE_ID,
           kind: 'square',
-          expectedSizeMm: 50,
+          expectedSizeMm: CALIBRATION_SQUARE_SIZE_MM,
           pageId: page.id,
-          elementId: calibrationElement.id,
+          elementId: CALIBRATION_SQUARE_ID,
         },
       ],
       instructions,
@@ -226,6 +146,6 @@ export const generateTemplateDocument = (
         eyeToScreenDistanceMm: options.eyeToScreenDistanceMm,
       },
     },
-    combined.warnings,
+    validation.warnings,
   );
 };
