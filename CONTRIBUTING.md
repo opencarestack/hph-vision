@@ -51,13 +51,13 @@ sdk.dir=/home/<user>/Android/Sdk
 Start Metro:
 
 ```bash
-pnpm mobile:start
+pnpm --filter @hiperhealth/hphvision start
 ```
 
 In another terminal, run Android:
 
 ```bash
-pnpm mobile:android
+pnpm --filter @hiperhealth/hphvision android
 ```
 
 Reset Metro cache if necessary:

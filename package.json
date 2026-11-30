@@ -2,39 +2,40 @@
   "name": "hph-vision",
   "version": "0.0.1",
   "private": true,
-  "packageManager": "pnpm@10.15.0",
+  "packageManager": "pnpm@10.0.0",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "mobile:start": "pnpm --filter @hiperhealth/hphvision start",
-    "mobile:android": "pnpm --filter @hiperhealth/hphvision android",
-    "mobile:ios": "pnpm --filter @hiperhealth/hphvision ios",
-    "mobile:lint": "pnpm --filter @hiperhealth/hphvision lint",
-    "mobile:format": "pnpm --filter @hiperhealth/hphvision format",
-    "mobile:test": "pnpm --filter @hiperhealth/hphvision test",
-    "mobile:typecheck": "pnpm --filter @hiperhealth/hphvision typecheck",
-    "mobile-lib:lint": "pnpm --filter @hiperhealth/hphvision-lib lint",
-    "mobile-lib:test": "pnpm --filter @hiperhealth/hphvision-lib test",
-    "mobile-lib:typecheck": "pnpm --filter @hiperhealth/hphvision-lib typecheck",
-    "mobile-lib:format": "pnpm --filter @hiperhealth/hphvision-lib format",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "check": "turbo run lint typecheck test",
+    "format:check": "prettier --check --end-of-line auto \"packages/{mobile,mobile-lib}/**/*.{js,jsx,ts,tsx}\" package.json tsconfig.base.json packages/mobile/tsconfig.json .eslintrc.js .prettierrc.js packages/mobile/package.json packages/mobile-lib/package.json",
     "api:dev": "poetry run uvicorn hph_vision_api.main:app --app-dir packages/restapi/src --reload",
     "api:lint": "poetry run ruff check packages/api-core packages/restapi",
     "api:format": "poetry run ruff format packages/api-core packages/restapi",
     "api:test": "poetry run pytest packages/api-core/tests packages/restapi/tests",
-    "lint": "pnpm mobile:lint && pnpm mobile-lib:lint && pnpm api:lint",
-    "format": "pnpm mobile:format && pnpm mobile-lib:format && pnpm api:format",
-    "format:check": "pnpm exec prettier --check --end-of-line auto packages/mobile/**/*.{js,jsx,ts,tsx} packages/mobile-lib/**/*.{js,jsx,ts,tsx} package.json tsconfig.base.json packages/mobile/tsconfig.json .eslintrc.js .prettierrc.js packages/mobile/package.json packages/mobile-lib/package.json",
-    "test": "pnpm mobile:test && pnpm mobile-lib:test && pnpm api:test",
-    "typecheck": "pnpm mobile:typecheck && pnpm mobile-lib:typecheck"
-  },
-  "devDependencies": {
-    "@react-native/eslint-config": "0.75.3",
-    "@typescript-eslint/eslint-plugin": "^8.68.0",
-    "@typescript-eslint/parser": "^8.68.0",
-    "eslint": "^8.19.0",
-    "eslint-config-prettier": "^10.1.8",
-    "prettier": "^3.3.3",
-    "typescript": "5.0.4"
+    "mobile:dev": "pnpm --filter @hiperhealth/hphvision start",
+    "mobile:lint": "pnpm --filter @hiperhealth/hphvision lint"
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.20.0",
+    "@babel/preset-env": "^7.20.0",
+    "@jest/globals": "^29.7.0",
+    "@react-native/eslint-config": "0.75.3",
+    "@types/jest": "^29.5.14",
+    "babel-jest": "^29.6.3",
+    "eslint": "^8.19.0",
+    "jest": "^29.7.0",
+    "jest-transform-stub": "^2.0.0",
+    "prettier": "3.0.2",
+    "ts-jest": "^29.4.11",
+    "turbo": "^2.9.18",
+    "typescript": "^5.8.0"
   }
 }
