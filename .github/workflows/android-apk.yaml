@@ -44,10 +44,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install dependencies
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Android SDK packages
         run: |
-          pnpm install --frozen-lockfile
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" \
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-34" "build-tools;34.0.0" \
             "ndk;26.1.10909125" "cmake;3.22.1"
 
       - name: Assemble APK with bundled JavaScript
