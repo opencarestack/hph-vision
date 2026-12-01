@@ -3,7 +3,7 @@
 The ten transparent PNGs use the C, D, H, K, N, O, R, S, V and Z glyphs from
 [Optician Sans](https://github.com/anewtypeofinterference/Optician-Sans/tree/ee97eda23fc3bbcf67a2e5a290789b06d4ad60f9).
 The typeface is by ANTI Hamar and Fábio Duarte Martins and is available under
-the [SIL Open Font License 1.1](OFL.md). The app bundles rasterized lettering for
+the [SIL Open Font License 1.1](OFL.txt). The app bundles rasterized lettering for
 offline use.
 
 Each glyph was rendered in black from the pinned TrueType font, cropped to its
