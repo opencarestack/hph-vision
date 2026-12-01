@@ -172,7 +172,7 @@ export const PhoneMyopiaStudyScreen = () => {
           body="The front camera estimates the distance to the open eye as the phone moves. The study looks for a change in letter recognition over that distance."
         />
         <Text style={styles.note}>
-          This study measures a limited range of near-sighted focus. Results
+          This study estimates a limited range of near-sighted focus. Results
           need comparison with a clinical refraction. Camera frames are
           processed on the phone and discarded.
         </Text>
@@ -182,7 +182,7 @@ export const PhoneMyopiaStudyScreen = () => {
             body={
               isIrisCameraAvailable
                 ? 'Allow camera access in Android settings, then try again.'
-                : 'Open this study in the Android test build.'
+                : 'This study needs the Android test build on a supported handset running Android 7 or later.'
             }
             tone="warning"
           />

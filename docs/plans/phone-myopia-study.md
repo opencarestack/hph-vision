@@ -53,6 +53,9 @@ from Google and verifies its SHA-256 before packaging. Camera frames are used
 only for landmarks and distance. [Google Face Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker)
 · [Depth from iris](https://research.google/blog/mediapipe-iris-real-time-iris-tracking-depth-estimation/)
 
+The APK includes the [MediaPipe attribution and Apache 2.0 license](../../packages/mobile/android/app/src/main/assets/licenses/MediaPipe.txt).
+The study draws the rotating E in code and uses no downloaded chart imagery.
+
 ## Before clinical use
 
 On one handset, establish how well camera distance follows a measured
