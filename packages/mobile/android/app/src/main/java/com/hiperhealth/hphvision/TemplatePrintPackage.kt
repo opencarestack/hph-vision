@@ -112,7 +112,7 @@ private class TemplatePrintAdapter(
             callback.onWriteCancelled()
             return
           }
-          if (ranges.none { it.contains(index) }) continue
+          if (ranges.none { index in it.start..it.end }) continue
 
           val template = requireNotNull(pages.getMap(index))
           val page = pdf.startPage(
