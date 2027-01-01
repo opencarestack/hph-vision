@@ -1,5 +1,5 @@
-import {describe, expect, it} from '@jest/globals';
-import {PDFDocument} from 'pdf-lib';
+import {describe, expect, it, jest} from '@jest/globals';
+import {PDFDocument, PDFPage} from 'pdf-lib';
 import {
   fixtureLargeTemplateInput,
   fixtureLargeUSLetterTemplateInput,
@@ -94,5 +94,43 @@ describe('renderTemplatePdf', () => {
     const loaded = await PDFDocument.load(bytes);
 
     expect(loaded.getPageCount()).toBe(2);
+  });
+
+  it('draws the 50 mm square and every assembly instruction', async () => {
+    const rectSpy = jest.spyOn(PDFPage.prototype, 'drawRectangle');
+    const textSpy = jest.spyOn(PDFPage.prototype, 'drawText');
+    try {
+      const doc = getValidDocument(fixtureTemplateInput);
+      await renderTemplatePdf(doc);
+
+      expect(rectSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          width: mmToPdfPoints(50),
+          height: mmToPdfPoints(50),
+        }),
+      );
+      const printed = textSpy.mock.calls.map(([text]) => text).join('\n');
+      for (const instruction of doc.instructions) {
+        expect(printed).toContain(instruction.fallbackText);
+      }
+    } finally {
+      rectSpy.mockRestore();
+      textSpy.mockRestore();
+    }
+  });
+
+  it('renders phone names with unsupported characters', async () => {
+    const doc = getValidDocument({
+      ...fixtureTemplateInput,
+      phone: {...fixtureTemplateInput.phone, modelName: 'Xiaomi 小米 14'},
+    });
+    await expect(renderTemplatePdf(doc)).resolves.toBeInstanceOf(Uint8Array);
+  });
+
+  it('throws when the document has no pages', async () => {
+    const doc = getValidDocument(fixtureTemplateInput);
+    await expect(renderTemplatePdf({...doc, pages: []})).rejects.toThrow(
+      'TemplateDocument must contain at least one page.',
+    );
   });
 });

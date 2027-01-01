@@ -40,6 +40,14 @@ const getStrokeStyle = (role: TemplateElementRole) => {
   };
 };
 
+// Standard PDF fonts only cover WinAnsi, and phone names are free text.
+const toPrintableText = (text: string, font: PDFFont): string => {
+  const supported = new Set(font.getCharacterSet());
+  return Array.from(text, char =>
+    supported.has(char.codePointAt(0) ?? 0) ? char : '?',
+  ).join('');
+};
+
 const drawLineElement = (
   pdfPage: PDFPage,
   element: LinePath,
@@ -135,7 +143,7 @@ const drawTextElement = (
   pageHeightMm: number,
   font: PDFFont,
 ): void => {
-  pdfPage.drawText(element.fallbackText, {
+  pdfPage.drawText(toPrintableText(element.fallbackText, font), {
     x: toX(element.origin.xMm),
     y: toY(element.origin.yMm, pageHeightMm),
     size: mmToPdfPoints(element.sizeMm),
@@ -204,11 +212,12 @@ const renderInstructionsPage = (
     options?: {font?: PDFFont; sizePt?: number; gapPt?: number},
   ) => {
     const size = options?.sizePt ?? 11;
-    pdfPage.drawText(text, {
+    const font = options?.font ?? regularFont;
+    pdfPage.drawText(toPrintableText(text, font), {
       x: marginX,
       y: cursorY,
       size,
-      font: options?.font ?? regularFont,
+      font,
       color: BLACK,
     });
     cursorY -= options?.gapPt ?? size + 7;
@@ -251,6 +260,10 @@ const renderInstructionsPage = (
 export const renderTemplatePdf = async (
   document: TemplateDocument,
 ): Promise<Uint8Array> => {
+  if (document.pages.length === 0) {
+    throw new Error('TemplateDocument must contain at least one page.');
+  }
+
   const pdfDoc = await PDFDocument.create();
   const {metadata} = document;
 
