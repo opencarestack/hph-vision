@@ -4,6 +4,7 @@ import {
   fixtureTemplateInput,
 } from '../../fixtures';
 import {generateTemplateDocument} from '../geometry';
+import {path, point} from '../primitives';
 import {renderTemplateSvg} from '../renderTemplateSvg';
 
 const getValidDocument = (input: typeof fixtureTemplateInput) => {
@@ -75,6 +76,27 @@ describe('renderTemplateSvg', () => {
     const doc = getValidDocument(fixtureTemplateInput);
     expect(() => renderTemplateSvg({...doc, pages: []})).toThrow(
       'TemplateDocument must contain at least one page.',
+    );
+  });
+  it.each([-1, 1, 0.5, NaN])('throws for invalid page index %p', pageIndex => {
+    const doc = getValidDocument(fixtureTemplateInput);
+    expect(() => renderTemplateSvg(doc, {pageIndex})).toThrow('out of bounds');
+  });
+
+  it('renders general paths as polylines', () => {
+    const doc = getValidDocument(fixtureTemplateInput);
+    const element = path(
+      'custom-path',
+      [point(0, 0), point(10, 0), point(10, 5)],
+      'cut',
+    );
+    const svg = renderTemplateSvg({
+      ...doc,
+      pages: [{...doc.pages[0], elements: [element]}],
+    });
+
+    expect(svg).toContain(
+      '<polyline id="custom-path" points="0,0 10,0 10,5" />',
     );
   });
 });

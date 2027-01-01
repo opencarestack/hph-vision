@@ -176,7 +176,11 @@ export const renderTemplateSvg = (
   }
 
   const pageIndex = options.pageIndex ?? 0;
-  if (pageIndex < 0 || pageIndex >= document.pages.length) {
+  if (
+    !Number.isInteger(pageIndex) ||
+    pageIndex < 0 ||
+    pageIndex >= document.pages.length
+  ) {
     throw new Error(`Page index ${pageIndex} is out of bounds.`);
   }
 

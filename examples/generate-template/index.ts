@@ -18,6 +18,10 @@ const getArgValue = (flag: string): string | undefined => {
 };
 
 const requestedSize = getArgValue('--page-size');
+if (requestedSize && requestedSize !== 'A4' && requestedSize !== 'LETTER') {
+  console.error('--page-size must be A4 or LETTER.');
+  process.exit(1);
+}
 const pageSize: PageSize =
   requestedSize === 'LETTER' ? 'LETTER' : fixtureTemplateInput.options.pageSize;
 
