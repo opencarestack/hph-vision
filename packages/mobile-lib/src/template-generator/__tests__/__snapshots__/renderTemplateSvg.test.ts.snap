@@ -1,0 +1,89 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`renderTemplateSvg renders a deterministic SVG with millimeter viewBox for A4 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" data-template-version="template-v0.1" data-page-size="A4" data-phone-model="Medium phone">
+  <title>hphvision cardboard template for Medium phone</title>
+  <desc>version=template-v0.1 pageSize=A4 eyeToScreenDistanceMm=250 cardboardThicknessMm=1.5</desc>
+  <style>
+    .cut { fill: none; stroke: #000000; stroke-width: 0.25; }
+    .fold { fill: none; stroke: #000000; stroke-width: 0.25; stroke-dasharray: 2 1; }
+    .glue, .slot, .guide { fill: none; stroke: #595959; stroke-width: 0.25; stroke-dasharray: 0.5 1; }
+    .calibration { fill: none; stroke: #000000; stroke-width: 0.25; }
+    .labels text { fill: #000000; stroke: none; font-family: sans-serif; }
+  </style>
+  <g id="cut" class="cut" data-role="cut" fill="none" stroke="#000000" stroke-width="0.25">
+    <rect id="visor-outer-cut" x="40" y="10" width="130" height="247" />
+    <rect id="eye-window-cut" x="84" y="175" width="42" height="26" />
+    <rect id="occlusion-flap-cut" x="134" y="175" width="30" height="26" />
+  </g>
+  <g id="fold" class="fold" data-role="fold" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="2 1">
+    <line id="top-fold-line" x1="40" y1="14" x2="170" y2="14" />
+    <line id="bottom-fold-line" x1="40" y1="239" x2="170" y2="239" />
+  </g>
+  <g id="glue" class="glue" data-role="glue" fill="none" stroke="#595959" stroke-width="0.25" stroke-dasharray="0.5 1">
+    <rect id="left-glue-tab" x="32" y="28" width="8" height="52" />
+    <rect id="right-glue-tab" x="170" y="28" width="8" height="52" />
+  </g>
+  <g id="slot" class="slot" data-role="slot" fill="none" stroke="#595959" stroke-width="0.25" stroke-dasharray="0.5 1">
+    <rect id="phone-holder-slot" x="72" y="18" width="66" height="147" />
+  </g>
+  <g id="guide" class="guide" data-role="guide" fill="none" stroke="#595959" stroke-width="0.25" stroke-dasharray="0.5 1">
+    <rect id="forehead-support" x="65" y="12" width="80" height="14" rx="4" ry="4" />
+    <rect id="phone-fit-outline" x="68" y="14" width="74" height="155" />
+    <rect id="nose-cutout-guide" x="92" y="206" width="26" height="15" />
+    <line id="center-alignment-line" x1="105" y1="10" x2="105" y2="257" />
+  </g>
+  <g id="calibration" class="calibration" data-role="calibration" fill="none" stroke="#000000" stroke-width="0.25">
+    <rect id="scale-check-square-50mm" x="10" y="229" width="50" height="50" data-calibration-kind="square" data-expected-size-mm="50" />
+    <line id="calibration-ruler" x1="75" y1="279" x2="125" y2="279" />
+  </g>
+  <g id="labels" class="labels" data-role="label" fill="#000000" stroke="none" font-family="sans-serif">
+    <text id="title" x="10" y="14" font-size="4">hphvision cardboard template for Medium phone</text>
+    <text id="scale-check-label" x="10" y="225" font-size="3">Measure this square: it must be exactly 50 mm.</text>
+  </g>
+</svg>"
+`;
+
+exports[`renderTemplateSvg renders a millimeter viewBox for US Letter 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" width="215.9mm" height="279.4mm" viewBox="0 0 215.9 279.4" data-template-version="template-v0.1" data-page-size="LETTER" data-phone-model="Large phone">
+  <title>hphvision cardboard template for Large phone</title>
+  <desc>version=template-v0.1 pageSize=LETTER eyeToScreenDistanceMm=250 cardboardThicknessMm=1.5</desc>
+  <style>
+    .cut { fill: none; stroke: #000000; stroke-width: 0.25; }
+    .fold { fill: none; stroke: #000000; stroke-width: 0.25; stroke-dasharray: 2 1; }
+    .glue, .slot, .guide { fill: none; stroke: #595959; stroke-width: 0.25; stroke-dasharray: 0.5 1; }
+    .calibration { fill: none; stroke: #000000; stroke-width: 0.25; }
+    .labels text { fill: #000000; stroke: none; font-family: sans-serif; }
+  </style>
+  <g id="cut" class="cut" data-role="cut" fill="none" stroke="#000000" stroke-width="0.25">
+    <rect id="visor-outer-cut" x="42.95" y="10" width="130" height="259" />
+    <rect id="eye-window-cut" x="86.95" y="187" width="42" height="26" />
+    <rect id="occlusion-flap-cut" x="136.95" y="187" width="30" height="26" />
+  </g>
+  <g id="fold" class="fold" data-role="fold" fill="none" stroke="#000000" stroke-width="0.25" stroke-dasharray="2 1">
+    <line id="top-fold-line" x1="42.95" y1="14" x2="172.95" y2="14" />
+    <line id="bottom-fold-line" x1="42.95" y1="251" x2="172.95" y2="251" />
+  </g>
+  <g id="glue" class="glue" data-role="glue" fill="none" stroke="#595959" stroke-width="0.25" stroke-dasharray="0.5 1">
+    <rect id="left-glue-tab" x="34.95" y="28" width="8" height="52" />
+    <rect id="right-glue-tab" x="172.95" y="28" width="8" height="52" />
+  </g>
+  <g id="slot" class="slot" data-role="slot" fill="none" stroke="#595959" stroke-width="0.25" stroke-dasharray="0.5 1">
+    <rect id="phone-holder-slot" x="71.95" y="18" width="72" height="159" />
+  </g>
+  <g id="guide" class="guide" data-role="guide" fill="none" stroke="#595959" stroke-width="0.25" stroke-dasharray="0.5 1">
+    <rect id="forehead-support" x="67.95" y="12" width="80" height="14" rx="4" ry="4" />
+    <rect id="phone-fit-outline" x="67.95" y="14" width="80" height="167" />
+    <rect id="nose-cutout-guide" x="94.95" y="218" width="26" height="15" />
+    <line id="center-alignment-line" x1="107.95" y1="10" x2="107.95" y2="269" />
+  </g>
+  <g id="calibration" class="calibration" data-role="calibration" fill="none" stroke="#000000" stroke-width="0.25">
+    <rect id="scale-check-square-50mm" x="10" y="211.4" width="50" height="50" data-calibration-kind="square" data-expected-size-mm="50" />
+    <line id="calibration-ruler" x1="75" y1="261.4" x2="125" y2="261.4" />
+  </g>
+  <g id="labels" class="labels" data-role="label" fill="#000000" stroke="none" font-family="sans-serif">
+    <text id="title" x="10" y="14" font-size="4">hphvision cardboard template for Large phone</text>
+    <text id="scale-check-label" x="10" y="207.4" font-size="3">Measure this square: it must be exactly 50 mm.</text>
+  </g>
+</svg>"
+`;

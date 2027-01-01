@@ -4,3 +4,4 @@ export * from './pages';
 export * from './primitives';
 export * from './types';
 export * from './validation';
+export * from './renderTemplateSvg';
